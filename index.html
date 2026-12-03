@@ -305,6 +305,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
   <div class="mlab"><span class="n">1</span>🎤 음성 <small id="m1note">말하면 자동으로 통역</small></div>
   <div class="bar">
     <button class="go" id="go" type="button">통역 시작</button>
+    <button class="bigBtn" id="bigStart" type="button" style="width:100%;min-height:50px;margin-top:6px;font-size:17px">⛶ 큰 화면으로 시작 (모니터를 환자에게 보여줄 때)</button>
     <label class="strict" id="sayRow" style="font-size:15px;min-height:40px"><input type="checkbox" id="sayOn" checked style="width:22px;height:22px"> 🔊 질문 소리 내어 읽기 <small>(끄면 화면만 보여주고 바로 환자 말을 듣습니다)</small></label>
   </div>
   <p class="status" id="status" aria-live="polite">시작을 누르면 의료진의 질문(한국어)부터 듣습니다. 통역해서 읽어준 뒤 자동으로 환자의 대답을 듣습니다.</p>
@@ -1045,11 +1046,11 @@ function updMini(){const c=cur();$('bigOpen').hidden=!(c&&c.qt);updBig();const h
 try{new IntersectionObserver(es=>{qaVisible=es.some(e=>e.isIntersecting);updMini();},{threshold:0.15}).observe(document.querySelector('.qa'));}catch(e){}
 $('miniQA').onclick=e=>{if(e.target.id==='miniX')return;document.querySelector('.qa').scrollIntoView({behavior:'smooth',block:'start'});};
 $('miniSay').onclick=e=>{e.stopPropagation();$('sayBtn').click();};
-function updBig(){if($('bigView').hidden)return;const c=cur()||{};const ol=mode==='ask'?phList('문진 순서'):[];const nx=ol[ordNext];$('bigNext').hidden=!nx;if(nx)$('bigNext').textContent='다음 질문 ▶ '+(ordNext+1)+'. '+(nx.ko.length>14?nx.ko.slice(0,14)+'…':nx.ko);$('bigPt').textContent=c.qt||'';$('bigKo').textContent=c.q||'';
+function updBig(){if($('bigView').hidden)return;const c=cur()||{};const ol=mode==='ask'?phList('문진 순서'):[];const nx=ol[ordNext];$('bigNext').hidden=!nx;if(nx)$('bigNext').textContent='다음 질문 ▶ '+(ordNext+1)+'. '+(nx.ko.length>14?nx.ko.slice(0,14)+'…':nx.ko);$('bigPt').textContent=c.qt||'';$('bigKo').textContent=c.q||'';if(!c.qt){$('bigKo').textContent='아래 칸에 한국어로 입력하고 Enter, 또는 "다음 질문 ▶"을 누르세요. 번역문이 여기에 크게 나옵니다.';}
   const a=$('bigAns');a.hidden=!c.a;a.textContent='';if(c.a){a.append('대답: '+c.a);const sm=el('small','',c.at||'');sm.dir='auto';a.append(sm);}}
 function openBig(){$('bigView').hidden=false;updBig();setTimeout(()=>{try{$('bigIn').focus();}catch(e){}},50);try{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{});}catch(e){}}
 function closeBig(){$('bigView').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}updMini();}
-$('bigOpen').onclick=openBig;$('miniBig').onclick=e=>{e.stopPropagation();openBig();};
+$('bigOpen').onclick=openBig;$('bigStart').onclick=()=>{unlockPlayer();unlockSpeech();openBig();};$('miniBig').onclick=e=>{e.stopPropagation();openBig();};
 $('bigClose').onclick=closeBig;
 $('bigForm').onsubmit=e=>{e.preventDefault();const t=$('bigIn').value.trim();if(!t||busy)return;unlockPlayer();unlockSpeech();$('bigIn').value='';abortRec();side='ko';handle(t,'ko',true);};
 $('bigNext').onclick=async()=>{const ol=phList('문진 순서');const nx=ol[ordNext];if(!nx||busy)return;const i=ordNext;const ok=await askPhrase(nx.ko);if(ok!==false){ordNext=i+1;if(cat==='문진 순서')renderPhrases();updBig();}};$('bigSay').onclick=()=>$('sayBtn').click();
@@ -1241,6 +1242,6 @@ try{if(localStorage.getItem('dstalk-mode')==='tell')setMode('tell');}catch(e){}
 badge('bSrPt',L().ko+' 음성');
 try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
 </script>
-<p class="note" style="text-align:center;padding:12px 0 24px">버전 2026-12-04</p>
+<p class="note" style="text-align:center;padding:12px 0 24px">버전 2026-12-04b</p>
 </body>
 </html>
