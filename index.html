@@ -33,6 +33,15 @@
 #miniQA .mans small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 #miniX{position:absolute;top:6px;right:6px;width:34px;height:34px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:16px}
 body.miniOn{padding-bottom:30vh}
+#bigView{position:fixed;inset:0;z-index:40;background:#fff;color:#111;display:flex;flex-direction:column;padding:24px 4vw calc(24px + env(safe-area-inset-bottom,0px))}
+#bigView .bt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh;overflow:auto}
+#bigPt{font-size:clamp(32px,7vw,110px);font-weight:800;line-height:1.3;margin:0;overflow-wrap:anywhere}
+#bigKo{font-size:clamp(16px,2vw,28px);color:#555;margin:0}
+#bigAns{font-size:clamp(24px,4vw,60px);font-weight:700;margin:2vh 0 0;padding-top:2vh;border-top:3px solid #ddd}
+#bigAns small{display:block;font-size:.5em;font-weight:400;color:#555}
+#bigView .bb{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#bigView .bb button{min-height:56px;padding:0 22px;border-radius:12px;border:2px solid #0B6E5F;background:#DDEEE9;color:#111;font:inherit;font-size:20px;font-weight:700}
+.bigBtn{min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
 .wrap{max-width:900px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 h1{font-size:20px;margin:0;font-weight:700}
@@ -220,7 +229,8 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
     <div class="flags" id="flags"></div>
   </div>
 </div>
-<div id="miniQA" hidden role="region" aria-label="통역 결과"><button id="miniX" type="button" aria-label="닫기">✕</button><p class="mpt" id="miniPt" dir="auto"></p><p class="mko" id="miniKo"></p><button id="miniSay" type="button" style="margin-top:8px;min-height:46px;padding:0 16px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:16px;font-weight:600">🔊 번역문 읽어주기</button><p class="mans" id="miniAns" hidden></p><div id="miniYN" style="display:flex;gap:6px;margin-top:8px"></div></div>
+<div id="bigView" hidden role="dialog" aria-label="크게 보기"><div class="bt"><p id="bigPt" dir="auto"></p><p id="bigKo"></p><p id="bigAns" hidden></p></div><div class="bb"><button id="bigNext" type="button" hidden></button><button id="bigSay" type="button">🔊 읽어주기</button><button id="bigClose" type="button">✕ 닫기 (Esc)</button></div></div>
+<div id="miniQA" hidden role="region" aria-label="통역 결과"><button id="miniX" type="button" aria-label="닫기">✕</button><p class="mpt" id="miniPt" dir="auto"></p><p class="mko" id="miniKo"></p><button id="miniSay" type="button" style="margin-top:8px;min-height:46px;padding:0 16px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:16px;font-weight:600">🔊 번역문 읽어주기</button><button class="bigBtn" id="miniBig" type="button" style="margin:8px 0 0 6px">⛶ 크게 보기</button><p class="mans" id="miniAns" hidden></p><div id="miniYN" style="display:flex;gap:6px;margin-top:8px"></div></div>
 <div class="picker" id="aiBox" hidden>
   <div class="picker-in">
     <div class="picker-head"><p>🤖 검사결과 설명문 (AI)</p><button class="sec" id="aiClose" type="button">닫기 ✕</button></div>
@@ -320,6 +330,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
       <p class="subt" id="qKo"></p>
       <p class="main" id="qPt" dir="auto"></p>
       <p class="subt" id="qBack"></p>
+      <button class="bigBtn" id="bigOpen" type="button" hidden style="align-self:flex-start">⛶ 환자에게 크게 보여주기</button>
       <button class="pbtn2" id="sayBtn" type="button" hidden style="align-self:flex-start;min-height:46px">🔊 번역문 읽어주기</button>
       <button class="pbtn2" id="saveMy" type="button" hidden style="align-self:flex-start;min-height:40px;font-size:14px">☆ 내 문구로 저장</button>
       <p class="subt" id="qMute" hidden>🔇 이 언어는 읽어주는 음성이 없습니다. 화면을 보여주세요.</p>
@@ -567,7 +578,7 @@ let keepUtter=null,speechUnlocked=false;
 function unlockSpeech(){if(speechUnlocked||!window.speechSynthesis)return;speechUnlocked=true;
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;keepUtter=u;speechSynthesis.speak(u);}catch(e){}}
 let speaking=false,speakStopped=false,curFin=null;
-function updSay(){const t=speaking?'■ 읽기 중단':'🔊 번역문 읽어주기';['sayBtn','miniSay'].forEach(id=>{const b=$(id);if(b)b.textContent=t;});}
+function updSay(){const t=speaking?'■ 읽기 중단':'🔊 번역문 읽어주기';const bs=$('bigSay');if(bs)bs.textContent=speaking?'■ 중단':'🔊 읽어주기';['sayBtn','miniSay'].forEach(id=>{const b=$(id);if(b)b.textContent=t;});}
 function stopSpeak(){speakStopped=true;try{speechSynthesis.cancel();}catch(e){}try{player.pause();}catch(e){}if(curFin)curFin(true);}
 async function speak(text,code){speaking=true;speakStopped=false;updSay();try{return await speakRaw(text,code);}finally{speaking=false;curFin=null;updSay();}}
 function speakRaw(text,code){return new Promise(res=>{
@@ -1029,15 +1040,24 @@ function undoLast(){if(busy||!log.length)return;stopSpeak();abortRec();$('koInte
 $('undoBtn').onclick=undoLast;
 /* 화면 아래로 내려가 있을 때 통역 결과를 아래쪽 카드로 보여줌 (스크롤 왕복 없이) */
 let qaVisible=true,miniClosedFor=null;
-function updMini(){const c=cur();const has=c&&(c.qt||c.a);
-  const show=has&&!qaVisible&&miniClosedFor!==c&&$('picker').hidden&&$('sheetBox').hidden&&$('aiBox').hidden;
+function updMini(){const c=cur();$('bigOpen').hidden=!(c&&c.qt);updBig();const has=c&&(c.qt||c.a);
+  const show=has&&!qaVisible&&miniClosedFor!==c&&$('picker').hidden&&$('sheetBox').hidden&&$('aiBox').hidden&&$('bigView').hidden;
   $('miniQA').hidden=!show;document.body.classList.toggle('miniOn',!!show);if(!show)return;
-  $('miniPt').textContent=c.qt||'';$('miniKo').textContent=c.q||'';$('miniPt').hidden=!c.qt;$('miniSay').hidden=!c.qt;
+  $('miniPt').textContent=c.qt||'';$('miniKo').textContent=c.q||'';$('miniPt').hidden=!c.qt;$('miniSay').hidden=!c.qt;$('miniBig').hidden=!c.qt;
   const yn=$('miniYN');yn.textContent='';yn.hidden=true;if(!yn.hidden)[...document.querySelectorAll('#reply button')].forEach(rb=>{const b=el('button');b.type='button';b.style.cssText='flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px';b.textContent=rb.querySelector('.f').textContent;b.onclick=e=>{e.stopPropagation();rb.click();};yn.append(b);});
   const m=$('miniAns');m.hidden=!c.a;m.textContent='';if(c.a){m.append('대답: '+c.a);const sm=el('small','',c.at||'');sm.dir='auto';m.append(sm);}}
 try{new IntersectionObserver(es=>{qaVisible=es.some(e=>e.isIntersecting);updMini();},{threshold:0.15}).observe(document.querySelector('.qa'));}catch(e){}
 $('miniQA').onclick=e=>{if(e.target.id==='miniX')return;document.querySelector('.qa').scrollIntoView({behavior:'smooth',block:'start'});};
 $('miniSay').onclick=e=>{e.stopPropagation();$('sayBtn').click();};
+function updBig(){if($('bigView').hidden)return;const c=cur()||{};const ol=mode==='ask'?phList('문진 순서'):[];const nx=ol[ordNext];$('bigNext').hidden=!nx;if(nx)$('bigNext').textContent='다음 질문 ▶ '+(ordNext+1)+'. '+(nx.ko.length>14?nx.ko.slice(0,14)+'…':nx.ko);$('bigPt').textContent=c.qt||'';$('bigKo').textContent=c.q||'';
+  const a=$('bigAns');a.hidden=!c.a;a.textContent='';if(c.a){a.append('대답: '+c.a);const sm=el('small','',c.at||'');sm.dir='auto';a.append(sm);}}
+function openBig(){$('bigView').hidden=false;updBig();try{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{});}catch(e){}}
+function closeBig(){$('bigView').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}updMini();}
+$('bigOpen').onclick=openBig;$('miniBig').onclick=e=>{e.stopPropagation();openBig();};
+$('bigClose').onclick=closeBig;
+$('bigNext').onclick=async()=>{const ol=phList('문진 순서');const nx=ol[ordNext];if(!nx||busy)return;const i=ordNext;const ok=await askPhrase(nx.ko);if(ok!==false){ordNext=i+1;if(cat==='문진 순서')renderPhrases();updBig();}};$('bigSay').onclick=()=>$('sayBtn').click();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bigView').hidden)closeBig();});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('bigView').hidden)closeBig();});
 $('miniX').onclick=e=>{e.stopPropagation();miniClosedFor=cur();updMini();};
 $('sheetOpen').onclick=openSheet;$('sheetClose').onclick=()=>{$('sheetBox').hidden=true;};
 const MY_ASK='⭐ 내 문구',MY_TELL='⭐ 내 문구 ';
@@ -1224,6 +1244,6 @@ try{if(localStorage.getItem('dstalk-mode')==='tell')setMode('tell');}catch(e){}
 badge('bSrPt',L().ko+' 음성');
 try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
 </script>
-<p class="note" style="text-align:center;padding:12px 0 24px">버전 2026-11-27e</p>
+<p class="note" style="text-align:center;padding:12px 0 24px">버전 2026-12-03</p>
 </body>
 </html>
