@@ -618,6 +618,8 @@ function fixKoTell(t){
 function prepKo(t,raw){
   const fixKo=raw?(x=>x):fixKoTell;
   t=t.trim().replace(/\s+/g,' ');
+  /* 명사 '가글'은 '입을 헹구다'(동사)로 번역되기 쉬워 '가글액'으로 */
+  t=t.replace(/가글(?!액|하|해|했)/g,'가글액');
   /* 주어가 빠져 '누가 주는지' 헷갈리는 문장: "가글 줄테니까 헹구세요" → "제가 가글을 드릴게요. 헹구세요." */
   t=t.replace(/^(?:제가 |내가 )?(.+?)(?:을|를)? ?(?:줄|드릴) ?(?:테니까|테니|께요|게요|께|게)[,.]? ?(?=\S)/,(m,x)=>'제가 '+x+(/[가-힣]$/.test(x)&&((x.charCodeAt(x.length-1)-0xAC00)%28)?'을':'를')+' 드릴게요. ');
   if(/[.?!。？！]$/.test(t))return fixKo(t);
@@ -1244,6 +1246,6 @@ try{if(localStorage.getItem('dstalk-mode')==='tell')setMode('tell');}catch(e){}
 badge('bSrPt',L().ko+' 음성');
 try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
 </script>
-<p class="note" style="text-align:center;padding:12px 0 24px">버전 2026-12-04c</p>
+<p class="note" style="text-align:center;padding:12px 0 24px">버전 2026-12-04d</p>
 </body>
 </html>
